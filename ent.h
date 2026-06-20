@@ -1,0 +1,21 @@
+#include "config.h"
+#include <SDL2/SDL.h>
+
+typedef struct entity{
+	int x;
+	int y;
+	int dir;
+
+	int dmg;
+	int hp;
+	int type;
+} ent;
+
+typedef struct entType{
+	int hp;
+	int dmg;
+	int h;
+	int w;
+	int stepSize;
+	SDL_Texture* txtr;
+}

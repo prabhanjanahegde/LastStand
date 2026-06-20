@@ -1,0 +1,15 @@
+//PLAYER STATS
+
+#define WHEELRADIUS 100
+#define OFFSETLIMIT 15
+#define NOFFSETLIMIT -15
+#define OFFSETSTEP 5
+
+#define PLYSIZEX 50
+#define PLYSIZEY 100
+#define PLYSTEP 5
+
+//ENT
+#define ENTTYPECOUNT 1
+#define ENTCOUNT 10
+#define ENTSTEP 5
