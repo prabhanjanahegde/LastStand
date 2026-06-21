@@ -1,17 +1,18 @@
 #include "config.h"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 #include <stdlib.h>
 #include "ent.h"
 
 //ent type table
 entType* genTypeTable(SDL_Renderer* renderer){
-	entType* table= (ent*)calloc(ENTTYPECOUNT,sizeof(ent));
+	entType* table= (entType*)calloc(ENTTYPECOUNT,sizeof(entType));
         //[TYPE 0]
         table[0] = (entType){
                 .hp= 50,
 		.dmg= 5,
                 .h = PLYSIZEY,
-                .w = PLYSIZEW,
+                .w = PLYSIZEX,
 		.stepSize= 2,
 		.txtr= createEntTexture(renderer, 0)
         };

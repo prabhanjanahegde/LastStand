@@ -2,8 +2,6 @@
 #include <SDL2/SDL.h>
 
 typedef struct player{
-        int hp;
-
         int x;
         int y;
 	int ofX;

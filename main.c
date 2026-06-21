@@ -4,6 +4,7 @@
 #include <time.h>
 #include "config.h"
 #include "player.h"
+#include "ent.h"
 
 /*
 0: empty
