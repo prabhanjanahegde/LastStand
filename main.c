@@ -1,5 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <SDL2/SDL.h>
+#include <time.h>
 #include "config.h"
 #include "player.h"
 
@@ -21,9 +23,8 @@ int main(void){
 
         //create player
         player* ply= initPlayer();
-
-	//init enemy table
-	ent* entTable[ENTCOUNT];
+	ply->x= (WINSIZEX/2);
+	ply->y= (WINSIZEY/2);
 
         //time keeeping
         Uint32 nowM;
@@ -41,17 +42,14 @@ int main(void){
                 "Spin",
                 SDL_WINDOWPOS_CENTERED,
                 SDL_WINDOWPOS_CENTERED,
-                1800,
-                1000,
+                WINSIZEX,
+                WINSIZEY,
                 0
         );
         if (window == NULL) {
                  printf("Window failed: %s\n", SDL_GetError());
                  return 1;
         }
-        int winSizeX;
-        int winSizeY;
-        SDL_GetWindowSize(window, &winSizeX, &winSizeY);
 
         //init redener
         SDL_Renderer *renderer=SDL_CreateRenderer(
@@ -73,7 +71,28 @@ int main(void){
 	//load ent type table
 	entType* typeTable=  genTypeTable(renderer);
 
-	//TODO: spawn/init ents (randomized)
+	//spawn/init ents (randomized)
+	srand(time(NULL));
+	ent entTable[ENTMAX];
+
+	for(int i= 0; i<ENTMAX; i++){
+		int seed= rand();
+		int side= seed % 4;
+		//t/b
+		if(side%2==0){
+			entTable[i].x= seed%WINSIZEX;
+			entTable[i].y= 0+(side/2)*WINSIZEY;
+		}
+		//l/r
+		else {
+                        entTable[i].y= seed%WINSIZEY;
+                        entTable[i].x= 0+((side-1)/2)*WINSIZEX;
+		}
+                entTable[i].dir= (side>1)? side-2: side;
+		int type= seed%ENTTYPECOUNT;
+                entTable[i].hp= typeTable[type].hp;
+                entTable[i].type= type;
+	}
 
         //init key intput
         int running=1;
@@ -106,17 +125,20 @@ int main(void){
 
 		//wheel box
 		SDL_Rect wheel= {0, 0, 0, 0};
-		wheel.x= (winSizeX/2)-WHEELRADIUS+ ply->ofX;
-		wheel.y= (winSizeY/2)-WHEELRADIUS+ ply->ofY;
+		wheel.x= (WINSIZEX/2)-WHEELRADIUS+ ply->ofX;
+		wheel.y= (WINSIZEY/2)-WHEELRADIUS+ ply->ofY;
 		wheel.w= 2*WHEELRADIUS;
 		wheel.h= 2*WHEELRADIUS;
 
 		//player box
                 SDL_Rect pBox= {0, 0, 0, 0};
-                pBox.x= (winSizeX-PLYSIZEX)/2;
-                pBox.y= (winSizeY-PLYSIZEY)/2;
+                pBox.x= (WINSIZEX-PLYSIZEX)/2;
+                pBox.y= (WINSIZEY-PLYSIZEY)/2;
                 pBox.w= PLYSIZEX;
                 pBox.h= PLYSIZEY;
+
+		//entity box
+		 SDL_Rect eBox= {0, 0, 0, 0};
 
                 //render player
 		 SDL_RenderCopy(
@@ -132,8 +154,19 @@ int main(void){
                         NULL,
                         &wheel
                  );
-		//TODO: render ents
-
+		//render ents
+		for(int i= 0; i<ENTMAX; i++){
+			eBox.x= entTable[i].x;
+			eBox.y= entTable[i].y;
+                	eBox.w= typeTable[entTable[i].type].w;
+                	eBox.h= typeTable[entTable[i].type].h;
+			SDL_RenderCopy(
+                        	renderer,
+                        	typeTable[entTable[i].type].txtr,
+                        	NULL,
+                        	&eBox
+                 	);
+		}
 
 		//player movement
                 if (nowM- lastM >= movDelay) {
@@ -152,8 +185,9 @@ int main(void){
 			}
                 }
 
-                //TODO: DMG
+                //TODO: DMG+MOV
                 if (nowA- lastA >= atkDelay) {
+
                 }
 
                 //render

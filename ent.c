@@ -3,20 +3,6 @@
 #include <stdlib.h>
 #include "ent.h"
 
-ent* initEnt(int typeI, int hpI, int dmgT){
-        ent* e= (ent* )malloc(sizeof(ent));
-
-        e->x= 0;
-        e->y= 0;
-        e->dir= 0;
-
-	e->hp= hpI;
-	e->dmg= dmgI;
-	e->type= typeI;
-
-        return e;
-}
-
 //ent type table
 entType* genTypeTable(SDL_Renderer* renderer){
 	entType* table= (ent*)calloc(ENTTYPECOUNT,sizeof(ent));
