@@ -10,10 +10,10 @@
 
 #define PLYSIZEX 50
 #define PLYSIZEY 100
-#define PLYSTEP 5
+#define PLYSTEP 8
 
 //ENT
 #define ENTTYPECOUNT 1
 #define ENTSTEP 5
-#define ENTMAX 10
-#define ENTWAVE 3
+#define ENTMAX 50
+#define SPNOFF 30

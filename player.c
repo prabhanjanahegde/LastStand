@@ -16,7 +16,7 @@ player* initPlayer(){
 	ply->dmg= 25;
 
         ply->dir= 0;
-        ply->stepSize= 2;
+        ply->stepSize= PLYSTEP;
 
 	ply->dimension= 2*WHEELRADIUS;
 	ply->plySizeX= PLYSIZEX;
@@ -30,7 +30,7 @@ SDL_Texture* createPlayerTexture( SDL_Renderer *renderer, int id){
 
         SDL_Surface* surface = NULL;
         //ply wheel
-        if(id==0){surface = IMG_Load("txtr/PROT_PLY_WHEEL.png");}
+        if(id==0){surface = IMG_Load("txtr/WHEEL1.png");}
 
         //ply
         else if(id==1){surface = IMG_Load("txtr/PLY.png");}
@@ -56,21 +56,23 @@ SDL_Texture* createPlayerTexture( SDL_Renderer *renderer, int id){
         return plyTxtr;
 }
 
-void playerMovement(player* ply, const Uint8* keyboard){
+int playerMovement(player* ply, const Uint8* keyboard){
+	int id= 1;
 	if(keyboard[SDL_SCANCODE_W]){
 		if(ply->ofY>NOFFSETLIMIT){ply->ofY-=OFFSETSTEP;}
-		ply->y-=PLYSTEP;
+		id*=2;
 	}
-        if(keyboard[SDL_SCANCODE_S]){
+        else if(keyboard[SDL_SCANCODE_S]){
                 if(ply->ofY<OFFSETLIMIT){ply->ofY+=OFFSETSTEP;}
-                ply->y+=PLYSTEP;
+		id*=5;
         }
-        if(keyboard[SDL_SCANCODE_A]){
+        else if(keyboard[SDL_SCANCODE_A]){
                 if(ply->ofX>NOFFSETLIMIT){ply->ofX-=OFFSETSTEP;}
-                ply->x-=PLYSTEP;
+		id*=3;
         }
-        if(keyboard[SDL_SCANCODE_D]){
+        else if(keyboard[SDL_SCANCODE_D]){
                 if(ply->ofX<OFFSETLIMIT){ply->ofX+=OFFSETSTEP;}
-                ply->y+=PLYSTEP;
+		id*=7;
         }
+	return id;
 }

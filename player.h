@@ -24,4 +24,4 @@ typedef struct player{
 
 player* initPlayer();
 SDL_Texture* createPlayerTexture(SDL_Renderer* renderer, int id);
-void playerMovement(player* ply, const Uint8* keyboard);
+int playerMovement(player* ply, const Uint8* keyboard);

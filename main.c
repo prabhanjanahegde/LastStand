@@ -32,8 +32,8 @@ int main(void){
         Uint32 nowA;
         Uint32 lastM = 0;
         Uint32 lastA = 0;
-        const Uint32 movDelay = 150;
-        const Uint32 atkDelay = 500;
+        const Uint32 movDelay = 100;
+        const Uint32 atkDelay = 100;
 
 
 	//SDL SETUP
@@ -148,19 +148,13 @@ int main(void){
                         NULL,
                         &pBox
                  );
-		//render wheel
-                 SDL_RenderCopy(
-                        renderer,
-                        ply->wheelTxtr,
-                        NULL,
-                        &wheel
-                 );
+
 		//render ents
 		for(int i= 0; i<ENTMAX; i++){
-			eBox.x= entTable[i].x;
-			eBox.y= entTable[i].y;
                 	eBox.w= typeTable[entTable[i].type].w;
                 	eBox.h= typeTable[entTable[i].type].h;
+                        eBox.x= entTable[i].x-(eBox.w/2);
+                        eBox.y= entTable[i].y-(eBox.h/2);
 			SDL_RenderCopy(
                         	renderer,
                         	typeTable[entTable[i].type].txtr,
@@ -169,13 +163,23 @@ int main(void){
                  	);
 		}
 
+                //render wheel
+                 SDL_RenderCopy(
+                        renderer,
+                        ply->wheelTxtr,
+                        NULL,
+                        &wheel
+                 );
+
+
+		int mId;
 		//player movement
                 if (nowM- lastM >= movDelay) {
                         if (keyboard[SDL_SCANCODE_W] ||
                                 keyboard[SDL_SCANCODE_A] ||
                                 keyboard[SDL_SCANCODE_S] ||
                                 keyboard[SDL_SCANCODE_D]) {
-				playerMovement(ply, keyboard);
+				mId= playerMovement(ply, keyboard);
                                 lastM = nowM;
                         } else {
                 		//return wheel to origin
@@ -188,7 +192,82 @@ int main(void){
 
                 //TODO: DMG+MOV
                 if (nowA- lastA >= atkDelay) {
+			for(int i= 0; i<ENTMAX; i++){
 
+				//reflect player movement
+				if(mId%2==0){entTable[i].y+=ply->stepSize;}
+				if(mId%3==0){entTable[i].x+=ply->stepSize;}
+				if(mId%5==0){entTable[i].y-=ply->stepSize;}
+				if(mId%7==0){entTable[i].x-=ply->stepSize;}
+				//reset movement
+
+                                if((entTable[i].hp<=0) || (entTable[i].x>WINSIZEX) || (entTable[i].x<0) || (entTable[i].y>WINSIZEY) || (entTable[i].y<0)){
+                                	//spawn replacement ent
+                                        int seed= rand();
+                                        int side= seed % 4;
+                                        //t/b
+                                        if(side%2==0){
+                                       		entTable[i].x= seed%WINSIZEX;
+                                        	entTable[i].y= 0+(side/2)*WINSIZEY;
+                                        }
+                                        //l/r
+                                        else {
+                                        	entTable[i].y= seed%WINSIZEY;
+                                                entTable[i].x= 0+((side-1)/2)*WINSIZEX;
+                                        }
+                                        entTable[i].dir= (side>1)? side-2: side;
+                                        int type= seed%ENTTYPECOUNT;
+                                        entTable[i].hp= typeTable[type].hp;
+                                        entTable[i].type= type;
+                                 }
+
+				//first check
+				int dx= ply->x-entTable[i].x;
+				int dy= ply->y-entTable[i].y;
+				int distSq= dy*dy+dx*dx;
+
+				//should move
+				if(distSq>(WHEELRADIUS*WHEELRADIUS)){
+					//move x
+					if(dx!=0){entTable[i].x+= (dx > 0) ? typeTable[entTable[i].type].stepSize : -typeTable[entTable[i].type].stepSize;}
+					// move y
+                                        if(dy!=0){entTable[i].y+= (dy > 0) ? typeTable[entTable[i].type].stepSize : -typeTable[entTable[i].type].stepSize;}
+
+                                }
+				dx= ply->x-entTable[i].x;
+                                dy= ply->y-entTable[i].y;
+                                distSq= dy*dy+dx*dx;
+				//in bound
+				if(distSq<=(WHEELRADIUS*WHEELRADIUS)){
+					ply->stepSize= (PLYSTEP/2);
+					//dmg check
+					entTable[i].hp-=ply->dmg;
+					//dead check
+					if(entTable[i].hp<=0){
+						//spawn replacement ent
+		                		int seed= rand();
+                				int side= seed % 4;
+                				//t/b
+                				if(side%2==0){
+                        				entTable[i].x= seed%WINSIZEX;
+                        				entTable[i].y= 0+(side/2)*WINSIZEY;
+                				}
+                				//l/r
+                				else {
+                        				entTable[i].y= seed%WINSIZEY;
+                        				entTable[i].x= 0+((side-1)/2)*WINSIZEX;
+                				}
+                				entTable[i].dir= (side>1)? side-2: side;
+                				int type= seed%ENTTYPECOUNT;
+                				entTable[i].hp= typeTable[type].hp;
+                				entTable[i].type= type;
+					}
+				} else {
+					ply->stepSize= PLYSTEP;
+				}
+			}
+			mId= 1;
+			lastA= nowA;
                 }
 
                 //render

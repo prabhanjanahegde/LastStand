@@ -11,9 +11,9 @@ entType* genTypeTable(SDL_Renderer* renderer){
         table[0] = (entType){
                 .hp= 50,
 		.dmg= 5,
-                .h = PLYSIZEY,
-                .w = PLYSIZEX,
-		.stepSize= 2,
+                .h = 100,
+                .w = 100,
+		.stepSize= 5,
 		.txtr= createEntTexture(renderer, 0)
         };
 	return table;
@@ -24,7 +24,7 @@ SDL_Texture* createEntTexture( SDL_Renderer *renderer, int id){
 
         SDL_Surface* surface = NULL;
         //type 0
-        if(id==0){surface = IMG_Load("txtr/ENT1.png");}
+        if(id==0){surface = IMG_Load("txtr/SP1.png");}
 
         //invalid
         else {
