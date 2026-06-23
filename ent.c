@@ -14,8 +14,12 @@ entType* genTypeTable(SDL_Renderer* renderer){
                 .h = 100,
                 .w = 100,
 		.stepSize= 5,
-		.txtr= createEntTexture(renderer, 0)
         };
+	for(int i= 0; i<ENTTYPECOUNT; i++){
+		for(int j= 0; j<ENTTXTRCOUNT; j++){
+			table[i].txtrList[j]= createEntTexture(renderer,j);
+		}
+	}
 	return table;
 }
 
@@ -23,8 +27,17 @@ entType* genTypeTable(SDL_Renderer* renderer){
 SDL_Texture* createEntTexture( SDL_Renderer *renderer, int id){
 
         SDL_Surface* surface = NULL;
-        //type 0
-        if(id==0){surface = IMG_Load("txtr/SP1.png");}
+        //type 0 0
+        if(id==0){surface = IMG_Load("txtr/ENT10.png");}
+
+        //type 0 1
+        else if(id==1){surface = IMG_Load("txtr/ENT11.png");}
+
+        //type 0 2
+        else if(id==2){surface = IMG_Load("txtr/ENT12.png");}
+
+        //type 0 3
+        else if(id==3){surface = IMG_Load("txtr/ENT13.png");}
 
         //invalid
         else {

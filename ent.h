@@ -17,7 +17,7 @@ typedef struct entType{
 	int h;
 	int w;
 	int stepSize;
-	SDL_Texture* txtr;
+	SDL_Texture* txtrList[ENTTXTRCOUNT];
 } entType;
 
 entType* genTypeTable(SDL_Renderer* renderer);

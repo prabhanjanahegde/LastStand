@@ -13,6 +13,7 @@
 #define PLYSTEP 8
 
 //ENT
+#define ENTTXTRCOUNT 4
 #define ENTTYPECOUNT 1
 #define ENTSTEP 5
 #define ENTMAX 50

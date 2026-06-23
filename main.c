@@ -2,16 +2,11 @@
 #include <stdlib.h>
 #include <SDL2/SDL.h>
 #include <time.h>
+#include <stdlib.h>
+
 #include "config.h"
 #include "player.h"
 #include "ent.h"
-
-/*
-0: empty
-1: base structure
-2: player
-3: enemy
-*/
 
 int main(void){
 
@@ -89,7 +84,7 @@ int main(void){
                         entTable[i].y= seed%WINSIZEY;
                         entTable[i].x= 0+((side-1)/2)*WINSIZEX;
 		}
-                entTable[i].dir= (side>1)? side-2: side;
+                entTable[i].dir= (side>1)? side-2: side+2;
 		int type= seed%ENTTYPECOUNT;
                 entTable[i].hp= typeTable[type].hp;
                 entTable[i].type= type;
@@ -155,9 +150,21 @@ int main(void){
                 	eBox.h= typeTable[entTable[i].type].h;
                         eBox.x= entTable[i].x-(eBox.w/2);
                         eBox.y= entTable[i].y-(eBox.h/2);
+
+			int dx = entTable[i].x - ply->x;
+			int dy = entTable[i].y - ply->y;
+
+			//update dir
+			if(abs(dx) > abs(dy)){
+				entTable[i].dir = (dx > 0) ? 3 : 1;
+			}
+			else{
+				entTable[i].dir = (dy > 0) ? 0 : 2;
+			}
+
 			SDL_RenderCopy(
                         	renderer,
-                        	typeTable[entTable[i].type].txtr,
+				typeTable[entTable[i].type].txtrList[entTable[i].dir],
                         	NULL,
                         	&eBox
                  	);
@@ -188,9 +195,17 @@ int main(void){
                 		if(ply->ofY>0){ply->ofY--;}
                 		else if(ply->ofY<0){ply->ofY++;}
 			}
+			if((mId%2==0) || (mId%5==0)){
+                                if(ply->ofX>0){ply->ofX--;}
+                                else if(ply->ofX<0){ply->ofX++;}
+			}
+			if((mId%3==0) || (mId%7==0)){
+                                if(ply->ofY>0){ply->ofY--;}
+                                else if(ply->ofY<0){ply->ofY++;}
+			}
                 }
 
-                //TODO: DMG+MOV
+                // DMG+MOV
                 if (nowA- lastA >= atkDelay) {
 			for(int i= 0; i<ENTMAX; i++){
 
@@ -215,7 +230,7 @@ int main(void){
                                         	entTable[i].y= seed%WINSIZEY;
                                                 entTable[i].x= 0+((side-1)/2)*WINSIZEX;
                                         }
-                                        entTable[i].dir= (side>1)? side-2: side;
+                                        entTable[i].dir= (side>1)? side-2: side+2;
                                         int type= seed%ENTTYPECOUNT;
                                         entTable[i].hp= typeTable[type].hp;
                                         entTable[i].type= type;
@@ -240,7 +255,7 @@ int main(void){
 				//in bound
 				if(distSq<=(WHEELRADIUS*WHEELRADIUS)){
 					ply->stepSize= (PLYSTEP/2);
-					//dmg check
+					//TODO:dmg check
 					entTable[i].hp-=ply->dmg;
 					//dead check
 					if(entTable[i].hp<=0){
