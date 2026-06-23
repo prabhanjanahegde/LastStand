@@ -1,8 +1,9 @@
-#include "player.h"
 #include <stdlib.h>
-#include "config.h"
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL.h>
+
+#include "config.h"
+#include "header.h"
 
 player* initPlayer(){
         player* ply= (player* )malloc(sizeof(player));

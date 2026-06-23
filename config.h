@@ -1,6 +1,11 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
 //WINDOW
-#define WINSIZEX 1800
-#define WINSIZEY 1000
+#define WINSIZEX 1200
+#define WINSIZEY 750
+#define MOVEDELAY 150
+#define ATKDELAY 150
 
 //PLAYER STATS
 #define WHEELRADIUS 100
@@ -18,3 +23,5 @@
 #define ENTSTEP 5
 #define ENTMAX 50
 #define SPNOFF 30
+
+#endif
