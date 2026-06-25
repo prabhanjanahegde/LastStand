@@ -14,10 +14,6 @@ gameState game = {0};
 int main(void){
     	SDL_Init(SDL_INIT_VIDEO);
 
-    	game.ply = initPlayer();
-    	game.ply->x = WINSIZEX/2;
-    	game.ply->y = WINSIZEY/2;
-
 	//window
     	game.window = SDL_CreateWindow(
         	"Spin",
@@ -32,17 +28,13 @@ int main(void){
     	game.renderer = SDL_CreateRenderer(
         	game.window,
         	-1,
-SDL_RENDERER_SOFTWARE
+		SDL_RENDERER_SOFTWARE
     	);
 
-int w, h;
-SDL_GetWindowSize(game.window, &w, &h);
 
-SDL_Log("Window: %d x %d", w, h);
-
-	//load texture
-    	game.ply->wheelTxtr= createPlayerTexture(game.renderer,0);
-	game.ply->txtr= createPlayerTexture(game.renderer,1);
+        game.ply = initPlayer(game.renderer);
+        game.ply->x = WINSIZEX/2;
+        game.ply->y = WINSIZEY/2;
 
 	//load type
     	game.typeTable= genTypeTable(game.renderer);
@@ -50,6 +42,7 @@ SDL_Log("Window: %d x %d", w, h);
     	game.mId = 1;
 	game.contact= 0;
 	game.running= 1;
+	game.screenState= 1;
 
 	srand(time(NULL));
 	//spawn ents

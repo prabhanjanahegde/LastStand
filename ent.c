@@ -14,8 +14,8 @@ entType* genTypeTable(SDL_Renderer* renderer){
 		.dmg= 5,
                 .h = 100,
                 .w = 100,
-		.stepSize= 5,
-                .reductStep= (PLYSTEP/2)
+		.stepSize= 3,
+                .reductStep= (PLYSTEP/4)
         };
 	for(int i= 0; i<ENTTYPECOUNT; i++){
 		for(int j= 0; j<ENTTXTRCOUNT; j++){
@@ -99,13 +99,17 @@ void entUpdate(gameState* game, int i){
         int dy= game->ply->y-game->entTable[i].y;
         int distSq= dy*dy+dx*dx;
 
+	//randomize
+	int off= 0;
+	if(rand()%3==0){off= -WHEELRADIUS;}
+	else if(rand()%3==1){off= WHEELRADIUS;}
+
         //should move
         if(distSq>(WHEELRADIUS*WHEELRADIUS)){
                 //move x
-                if(dx!=0){game->entTable[i].x+= (dx > 0) ? game->typeTable[game->entTable[i].type].stepSize : -game->typeTable[game->entTable[i].type].stepSize;}
-                // move y
-                if(dy!=0){game->entTable[i].y+= (dy > 0) ? game->typeTable[game->entTable[i].type].stepSize : -game->typeTable[game->entTable[i].type].stepSize;}
-
+                if(dx!=0){game->entTable[i].x+= (dx > 0+off) ? game->typeTable[game->entTable[i].type].stepSize : -game->typeTable[game->entTable[i].type].stepSize;}
+		// move y
+                if(dy!=0){game->entTable[i].y+= (dy > 0+off) ? game->typeTable[game->entTable[i].type].stepSize : -game->typeTable[game->entTable[i].type].stepSize;}
         }
 
         //second check
@@ -115,14 +119,29 @@ void entUpdate(gameState* game, int i){
 
         //in bound
         if(distSq<=(WHEELRADIUS*WHEELRADIUS)){
-                //speed reduction on contact
-                if(game->ply->stepSize >= game->typeTable[game->entTable[i].type].reductStep){
-                        game->ply->stepSize= game->typeTable[game->entTable[i].type].reductStep;
-                }
-                game->contact= 1;
-
                 //TODO: dmg update
-                game->entTable[i].hp-=game->ply->dmg;
+
+		//update ent dir
+                if(abs(dx) > abs(dy)){ game->entTable[i].dir = (dx > 0) ? 3 : 1;}
+                else{ game->entTable[i].dir = (dy > 0) ? 2 : 0;}
+
+		//check orientation
+
+		int tmp= (game->entTable[i].dir<4) ? ((game->entTable[i].dir)+2)%4: game->entTable[i].dir;
+
+		//update dir attack
+		if(((tmp+3)%4== game->ply->dir) || (tmp== game->ply->dir) || ((tmp+1)%4== game->ply->dir)){
+			game->entTable[i].hp-=game->ply->dmg;
+	                //speed reduction on contact
+                	if(game->ply->stepSize >= game->typeTable[game->entTable[i].type].reductStep){
+                        	game->ply->stepSize= game->typeTable[game->entTable[i].type].reductStep;
+                	}
+	                game->contact= 1;
+
+		}
+		//ent to player dmg
+		else {game->ply->hp-=game->typeTable[game->entTable[i].type].dmg;}
+
                 //dead check
                 if(game->entTable[i].hp<=0){
                         //spawn replacement ent

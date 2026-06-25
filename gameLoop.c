@@ -14,13 +14,14 @@ void gameLoop(void* arg){
 	handleEvents(game);
 
 	//clear or fill window
-	SDL_SetRenderDrawColor(game->renderer, 128, 128, 128, 128);
+	SDL_SetRenderDrawColor(game->renderer, 114, 93, 76, 128);
 	SDL_RenderClear(game->renderer);
 
 	//time keeping
 	const Uint8 *keyboard = SDL_GetKeyboardState(NULL);
 	Uint32 nowM = SDL_GetTicks();
-	Uint32 nowA= SDL_GetTicks();
+	Uint32 nowA= nowM;
+	Uint32 nowC= nowM;
 
 	//player movement
 	if (nowM- game->lastM >= MOVEDELAY) {
@@ -36,6 +37,7 @@ void gameLoop(void* arg){
 			else if(game->ply->ofX<0){game->ply->ofX++;}
 			if(game->ply->ofY>0){game->ply->ofY--;}
 			else if(game->ply->ofY<0){game->ply->ofY++;}
+			game->ply->dir= 4;
 		}
 		if((game->mId%2==0) || (game->mId%5==0)){
 			if(game->ply->ofX>0){game->ply->ofX--;}
@@ -58,6 +60,18 @@ void gameLoop(void* arg){
 
 	//reset if no contact
 	if(game->contact==0){game->ply->stepSize= PLYSTEP;}
+
+	//animation state update
+        if (nowC- game->lastC >= ANMDELAY) {
+                //update wheel state
+                if(game->ply->wheelState==1){game->ply->wheelState= 0;}
+                else{game->ply->wheelState= 1;}
+
+		game->lastC= nowC;
+        }
+
+	//check dead?
+	if(game->ply->hp<=0){printf("DEAD\n");}
 
 	//render
 	render(game);

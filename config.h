@@ -6,22 +6,26 @@
 #define WINSIZEY 750
 #define MOVEDELAY 150
 #define ATKDELAY 150
+#define ANMDELAY 200
 
 //PLAYER STATS
 #define WHEELRADIUS 100
 #define OFFSETLIMIT 15
 #define NOFFSETLIMIT -15
 #define OFFSETSTEP 5
+#define PLYTXTRCOUNT 4
 
 #define PLYSIZEX 50
 #define PLYSIZEY 100
 #define PLYSTEP 8
+#define WHEELSTATE 10
+#define ANMSTATE 2
 
 //ENT
 #define ENTTXTRCOUNT 4
 #define ENTTYPECOUNT 1
 #define ENTSTEP 5
-#define ENTMAX 50
+#define ENTMAX 75
 #define SPNOFF 30
 
 #endif

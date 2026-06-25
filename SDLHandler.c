@@ -26,7 +26,7 @@ void render(gameState* game){
 	//player box
 	SDL_Rect pBox= {0, 0, 0, 0};
 	pBox.x= (WINSIZEX-PLYSIZEX)/2;
-	pBox.y= (WINSIZEY-PLYSIZEY)/2;
+	pBox.y= ((WINSIZEY-PLYSIZEY)/2)+ 25;
 	pBox.w= game->ply->plySizeX;
 	pBox.h= game->ply->plySizeY;
 
@@ -34,9 +34,13 @@ void render(gameState* game){
 	SDL_Rect eBox= {0, 0, 0, 0};
 
 	//render player
+
+	int pI= game->ply->dir;
+	//check for out of bound
+	if(pI==4){pI= 0;}
 	SDL_RenderCopy(
 		game->renderer,
-		game->ply->txtr,
+		game->ply->txtr[pI],
 		NULL,
 		&pBox
 	);
@@ -70,7 +74,7 @@ void render(gameState* game){
 	//render wheel
 	SDL_RenderCopy(
 		game->renderer,
-		game->ply->wheelTxtr,
+		game->ply->wheelTxtr[(game->ply->dir*ANMSTATE)+(game->ply->wheelState)],
 		NULL,
 		&wheel
 	);

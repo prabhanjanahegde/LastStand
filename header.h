@@ -20,9 +20,11 @@ typedef struct{
         int dimension;
         int plySizeX;
         int plySizeY;
+	int wheelState;
 
-        SDL_Texture* txtr;
-        SDL_Texture* wheelTxtr;
+
+        SDL_Texture* txtr[PLYTXTRCOUNT];
+        SDL_Texture* wheelTxtr[WHEELSTATE];
 
 } player;
 
@@ -42,7 +44,7 @@ typedef struct{
         int h;
         int w;
         int stepSize;
-    int reductStep;
+	int reductStep;
         SDL_Texture* txtrList[ENTTXTRCOUNT];
 } entType;
 
@@ -57,16 +59,18 @@ typedef struct {
 
         Uint32 lastM;
         Uint32 lastA;
+        Uint32 lastC;
 
         int running;
         int mId;
         int contact;
+	int screenState;
 
         SDL_Event event;
 } gameState;
 
 //player.h
-player* initPlayer();
+player* initPlayer(SDL_Renderer* renderer);
 SDL_Texture* createPlayerTexture(SDL_Renderer* renderer, int id);
 int playerMovement(player* ply, const Uint8* keyboard);
 
