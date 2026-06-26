@@ -12,8 +12,10 @@ player* initPlayer(SDL_Renderer* renderer){
         ply->y= 0;
 	ply->ofX= 0;
 	ply->ofY= 0;
+	ply->tX= 0;
+	ply->tY= 0;
 
-	ply->hp= 100;
+	ply->hp= PLYHPMAX;
 	ply->dmg= 25;
 
         ply->dir= 4;
@@ -94,21 +96,25 @@ int playerMovement(player* ply, const Uint8* keyboard){
 		if(ply->ofY>NOFFSETLIMIT){ply->ofY-=OFFSETSTEP;}
 		id*=2;
 		ply->dir= 0;
+		ply->tY-=ply->stepSize;
 	}
         else if(keyboard[SDL_SCANCODE_S]){
                 if(ply->ofY<OFFSETLIMIT){ply->ofY+=OFFSETSTEP;}
 		id*=5;
                 ply->dir= 2;
+		ply->tY+=ply->stepSize;
         }
         else if(keyboard[SDL_SCANCODE_A]){
                 if(ply->ofX>NOFFSETLIMIT){ply->ofX-=OFFSETSTEP;}
 		id*=3;
                 ply->dir= 1;
+		ply->tX-=ply->stepSize;
         }
         else if(keyboard[SDL_SCANCODE_D]){
                 if(ply->ofX<OFFSETLIMIT){ply->ofX+=OFFSETSTEP;}
 		id*=7;
                 ply->dir= 3;
-        }
+		ply->tX+=ply->stepSize;
+	}
 	return id;
 }

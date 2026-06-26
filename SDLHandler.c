@@ -1,4 +1,5 @@
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
 #include <stdlib.h>
 
 #include "config.h"
@@ -10,7 +11,20 @@ void handleEvents(gameState* game){
 
 		//exit on escape
 		if(game->event.type==SDL_KEYDOWN){
-			if(game->event.key.keysym.sym==SDLK_ESCAPE){game->running=0;}
+			if(game->event.key.keysym.sym==SDLK_ESCAPE){
+				//game->running=0;
+				game->screenState= 1;
+				game->ply->hp= PLYHPMAX;
+			}
+			//restart game
+			if(game->event.key.keysym.sym==SDLK_RETURN){
+				game->screenState= 0;
+				game->ply->hp= PLYHPMAX;
+				game->ply->tX= 0;
+				game->ply->tY= 0;
+				//spawn ents
+        			for(int i= 0; i<ENTMAX; i++){spawnEnt(game, i);}
+			}
 		}
 	}
 }
@@ -78,5 +92,84 @@ void render(gameState* game){
 		NULL,
 		&wheel
 	);
+
+	//hp bar
+	SDL_Rect hpBar = {9, 9, (2*PLYHPMAX)+2, 32};
+
+	SDL_SetRenderDrawColor(game->renderer, 255, 255, 255, 255);
+	SDL_RenderFillRect(game->renderer, &hpBar);
+ 	SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
+        SDL_RenderDrawRect(game->renderer, &hpBar);
+
+	//hp
+       	SDL_Rect hpVal = {10, 10, (2*game->ply->hp), 30};
+
+        SDL_SetRenderDrawColor(game->renderer, 192, 192, 192, 255);
+        SDL_RenderFillRect(game->renderer, &hpVal);
+
 	SDL_RenderPresent(game->renderer);
+}
+
+void renderPage(gameState* game, int id){
+        //title  box
+        SDL_Rect title= {100, 100,1000, 400};
+
+        //render title
+        SDL_RenderCopy(
+                game->renderer,
+                game->pageTxtr[id],
+                NULL,
+                &title
+        );
+
+        //txt  box
+        SDL_Rect txt= {100, 550, 1000, 100};
+
+        //render txt
+        SDL_RenderCopy(
+                game->renderer,
+                game->pageTxtr[3],
+                NULL,
+                &txt
+        );
+
+        SDL_RenderPresent(game->renderer);
+}
+
+
+void genPageTxtr(gameState* game){
+        SDL_Surface* surface = NULL;
+
+	for(int i= 0; i<PAGETXTR; i++){
+        	SDL_Surface* surface = NULL;
+        	//page inst
+        	if(i==0){surface = IMG_Load("txtr/PG0.png");}
+
+        	//page dead
+        	else if(i==1){surface = IMG_Load("txtr/PG1.png");}
+
+        	//page win
+        	else if(i==2){surface = IMG_Load("txtr/PG2.png");}
+
+        	//page enter
+        	else if(i==3){surface = IMG_Load("txtr/PG3.png");}
+
+        	//invalid
+        	else {
+                	SDL_Log("Unknown texture id: %d", i);
+        	}
+
+        	if (!surface) {
+                	SDL_Log("IMG_Load failed: %s", IMG_GetError());
+        	}
+
+        	SDL_Texture* pgTxtr= SDL_CreateTextureFromSurface(game->renderer, surface);
+        	SDL_FreeSurface(surface);
+
+        	if (!pgTxtr) {
+                	SDL_Log("SDL_CreateTextureFromSurface failed: %s",
+                	SDL_GetError());
+        	}
+		game->pageTxtr[i]= pgTxtr;
+	}
 }

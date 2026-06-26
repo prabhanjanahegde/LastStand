@@ -71,10 +71,27 @@ void gameLoop(void* arg){
         }
 
 	//check dead?
-	if(game->ply->hp<=0){printf("DEAD\n");}
+	if(game->ply->hp<=0){
+		game->screenState= 1;
+	}
 
 	//render
-	render(game);
+	//crossed
+
+	if (((game->ply->tX * game->ply->tX) + (game->ply->tY * game->ply->tY)) >=(THRADIUS*THRADIUS)){
+		game->screenState= 1;
+		renderPage(game, 2);
+	}
+	else{
+		//play
+		if(game->screenState==0){render(game);}
+		//start or dead
+		else if(game->screenState==1){
+			int id= 1;
+			if(game->ply->hp==PLYHPMAX){id= 0;}
+			renderPage(game, id);
+		}
+	}
 
         #ifdef __EMSCRIPTEN__
         if(!game->running){

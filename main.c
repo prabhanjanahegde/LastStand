@@ -38,6 +38,7 @@ int main(void){
 
 	//load type
     	game.typeTable= genTypeTable(game.renderer);
+	genPageTxtr(&game);
 
     	game.mId = 1;
 	game.contact= 0;
@@ -45,8 +46,6 @@ int main(void){
 	game.screenState= 1;
 
 	srand(time(NULL));
-	//spawn ents
-	for(int i= 0; i<ENTMAX; i++){spawnEnt(&game, i);}
 
 	#ifdef __EMSCRIPTEN__
 	emscripten_set_main_loop_arg(

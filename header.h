@@ -10,6 +10,8 @@ typedef struct{
         int y;
         int ofX;
         int ofY;
+	int tX;
+	int tY;
 
         int hp;
         int dmg;
@@ -64,7 +66,9 @@ typedef struct {
         int running;
         int mId;
         int contact;
+
 	int screenState;
+	SDL_Texture* pageTxtr[PAGETXTR];
 
         SDL_Event event;
 } gameState;
@@ -83,6 +87,8 @@ void entUpdate(gameState* game, int i);
 //SDLHandler.h
 void handleEvents(gameState* game);
 void render(gameState* game);
+void renderPage(gameState* game, int id);
+void genPageTxtr(gameState* game);
 
 //gameLoop.h
 void gameLoop(void* arg);
